@@ -234,6 +234,16 @@ declare class Metalsmith {
      */
     metadata(metadata: object): Metalsmith;
     /**
+     * Read metadata from a JSON/YAML/TOML file or a directory of such files (resolved relative to `metalsmith.directory()`)
+     * and assign it to the global `metadata` object. In a directory, each filename without extension maps to a metadata key,
+     * and subdirectories map to nested objects.
+     * [API Docs](https://metalsmith.io/api/#Metalsmith+metadata) | [Source code](https://github.com/metalsmith/metalsmith/blob/v2.7.0/lib/index.js#L214)
+     * @example
+     * metalsmith.metadata('src/data/site.yml')  // merge the contents of site.yml into metadata
+     * metalsmith.metadata('src/data')           // src/data/nav.json => metalsmith.metadata().nav
+     */
+    metadata(path: string): Metalsmith;
+    /**
      * Get the global `metadata` object.  
      * [API Docs](https://metalsmith.io/api/#Metalsmith+metadata) | [Source code](https://github.com/metalsmith/metalsmith/blob/v2.7.0/lib/index.js#L214)
      * @example
