@@ -399,6 +399,61 @@ describe('Metalsmith', function () {
         m.metadata(0)
       })
     })
+
+    it('should read metadata from a JSON file resolved to metalsmith.directory()', function () {
+      const m = Metalsmith(fixture('metadata'))
+      m.metadata({ existing: true }).metadata('site.json')
+      assert.deepStrictEqual(m.metadata(), {
+        existing: true,
+        sitename: 'My blog',
+        baseurl: 'https://example.com'
+      })
+    })
+
+    it('should read metadata from a YAML file', function () {
+      const m = Metalsmith(fixture('metadata'))
+      assert.strictEqual(m.metadata('site.yml'), m)
+      assert.deepStrictEqual(m.metadata(), { sitename: 'My blog', author: { name: 'Jane' } })
+    })
+
+    it('should read metadata from a directory, mapping filenames and subdirectories to keys', function () {
+      const m = Metalsmith(fixture('metadata'))
+      m.metadata('data')
+      assert.deepStrictEqual(m.metadata(), {
+        author: { name: 'Jane' },
+        nav: [{ title: 'Home', url: '/' }],
+        nested: { social: { twitter: '@jane' } }
+      })
+    })
+
+    it('should read metadata from a file with an engine registered through metalsmith.frontmatter', function () {
+      const toml = require('toml')
+      const m = Metalsmith(fixture('metadata'))
+      m.frontmatter({ engines: { toml: toml.parse.bind(toml) } })
+      m.metadata('toml/site.toml')
+      assert.deepStrictEqual(m.metadata(), { sitename: 'My blog' })
+    })
+
+    it('should error when the metadata path does not exist', function () {
+      const m = Metalsmith(fixture('metadata'))
+      assert.throws(() => m.metadata('non-existent.json'), { code: 'ENOENT' })
+    })
+
+    it('should error on an unsupported file extension', function () {
+      const m = Metalsmith(fixture('metadata'))
+      assert.throws(() => m.metadata('unsupported'), { code: 'invalid_metadata_ext' })
+      assert.throws(() => m.metadata('toml/site.toml'), { code: 'invalid_metadata_ext' })
+    })
+
+    it('should error on duplicate keys in a metadata directory', function () {
+      const m = Metalsmith(fixture('metadata'))
+      assert.throws(() => m.metadata('duplicate'), { code: 'duplicate_metadata_key' })
+    })
+
+    it('should error when a metadata file does not contain an object', function () {
+      const m = Metalsmith(fixture('metadata'))
+      assert.throws(() => m.metadata('array.yaml'), { code: 'invalid_metadata' })
+    })
   })
 
   describe('#path', function () {
