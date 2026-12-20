@@ -85,6 +85,8 @@ statik.file.contents
 delete statik.file.contents
 // set global metadata object
 Metalsmith(__dirname).metadata({ sitename: 'My Static Site' });
+// set global metadata from a file or directory
+Metalsmith(__dirname).metadata('src/data').metadata('src/site.yml');
 // get global metadata object
 const meta = Metalsmith(__dirname).metadata();
 // plugin mock-up
